@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #020617;
+      --card: #0f172a;
+      --border: rgba(255, 255, 255, 0.06);
+      --accent: #6366f1;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --ok: #10b981;
+      --bad: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; transition: all 0.2s ease; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+      background-image: radial-gradient(circle at 50% -20%, #1e1b4b, var(--bg));
+      background-attachment: fixed;
+    }
+
+    /* Header */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(12px);
+      padding: 0 5%;
+      height: 70px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top b { color: var(--accent); font-size: 1.2rem; letter-spacing: -0.5px; }
+    .top a { color: var(--text-dim); text-decoration: none; font-weight: 600; font-size: 14px; }
+    .top a:hover { color: var(--bad); }
+
+    /* Main Container */
+    .container {
+      max-width: 900px; /* Limits width to prevent horizontal stretching */
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    .stats-bar { margin-bottom: 24px; font-size: 14px; color: var(--text-dim); }
+    .stats-bar span { color: var(--accent); font-weight: 700; }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      border: 1px solid;
+    }
+    .msg { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2); color: var(--ok); }
+    .err { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--bad); }
+
+    /* Request Cards (Replaces Table) */
+    .request-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cert-id { font-size: 18px; font-weight: 700; color: #fff; }
+    .pill {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warn);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .detail-item label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .detail-item span { font-size: 14px; word-break: break-all; color: #cbd5e1; }
+    .hash-text { font-family: monospace; background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 4px; }
+
+    /* Form & Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Two forms side-by-side */
+      gap: 12px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    input:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-approve { background: var(--ok); color: #022c22; }
+    .btn-approve:hover { opacity: 0.9; transform: translateY(-1px); }
+    
+    .btn-reject { background: transparent; color: var(--bad); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .btn-reject:hover { background: rgba(239, 68, 68, 0.1); }
+
+    .empty {
+      text-align: center;
+      padding: 60px;
+      color: var(--text-dim);
+      border: 2px dashed var(--border);
+      border-radius: 20px;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 600px) {
+      .actions-row { grid-template-columns: 1fr; }
+      .container { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top">
+  <div><b>Super Admin</b></div>
+  <div class="stats-bar">Active Deletion Requests: <span th:text="${pendingCount}">0</span></div>
+  <div><a href="/super-admin/logout">Sign Out</a></div>
+</div>
+
+<div class="container">
+  <!-- Messages -->
+  <div th:if="${msg}" class="alert msg" th:text="${msg}"></div>
+  <div th:if="${err}" class="alert err" th:text="${err}"></div>
+
+  <!-- Content -->
+  <div th:each="r : ${pendingRequests}" class="request-card">
+    <div class="card-header">
+      <div class="cert-id">ID: <span th:text="${r.certificateId}">Cert-123</span></div>
+      <span class="pill" th:text="${r.status}">PENDING</span>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <label>Certificate Hash</label>
+        <span class="hash-text" th:text="${r.certificateHash}">0x123...456</span>
+      </div>
+      
+      <div style="display: flex; gap: 40px;">
+          <div class="detail-item">
+            <label>Requested By</label>
+            <span th:text="${r.requestedBy}">Admin_User</span>
+          </div>
+          <div class="detail-item">
+            <label>Reason for Deletion</label>
+            <span th:text="${r.reason}">N/A</span>
+          </div>
+      </div>
+    </div>
+
+    <div class="actions-row">
+      <!-- Approve -->
+      <form th:action="@{'/super-admin/requests/' + ${r.id} + '/approve'}" method="post">
+        <input name="decisionNote" placeholder="Note (optional)"/>
+        <button class="btn btn-approve" type="submit">Approve Deletion</button>
+      </form>
+
+      <!-- Reject -->
+      <form th:action="@{'/super-admin/requests/' + ${r.id} + '/reject'}" method="post">
+        <input name="decisionNote" placeholder="Note (optional)"/>
+        <button class="btn btn-reject" type="submit">Reject Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div th:if="${#lists.isEmpty(pendingRequests)}" class="empty">
+    <p>No pending delete requests at the moment.</p>
+  </div>
+</div>
+
+</body>
+</html>

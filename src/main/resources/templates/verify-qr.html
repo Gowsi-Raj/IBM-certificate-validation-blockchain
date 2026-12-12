@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"/>
+  <title>QR Scanner | Certificate Verification</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    :root {
+      --bg: #05080d;
+      --card-bg: rgba(17, 26, 46, 0.7);
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.05) 0%, transparent 50%);
+      color: var(--text-main);
+    }
+
+    .card {
+      width: min(500px, 92vw);
+      padding: 40px;
+      border-radius: 28px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    h1 { 
+      margin: 0 0 10px; 
+      font-size: 24px; 
+      letter-spacing: -0.5px; 
+    }
+
+    p { 
+      color: var(--text-dim); 
+      margin: 0 0 30px; 
+      font-size: 15px; 
+      line-height: 1.5;
+    }
+
+    /* Modernizing the QR Reader Frame */
+    #reader { 
+      border-radius: 20px; 
+      overflow: hidden; 
+      border: 1px solid var(--border) !important;
+      background: #000 !important;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.02);
+    }
+
+    /* Styling internal html5-qrcode elements */
+    #reader video {
+      border-radius: 20px;
+    }
+
+    .tip {
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.4;
+    }
+
+    .tip b {
+      color: var(--accent);
+    }
+
+    /* Subtle scanning animation overlay */
+    .scanner-container {
+      position: relative;
+    }
+
+    .scanner-container::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 15px var(--accent);
+      animation: scanLine 3s linear infinite;
+      z-index: 10;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    @keyframes scanLine {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Verify by QR</h1>
+    <p>Align the certificate QR code within the frame below to verify instantly.</p>
+
+    <div class="scanner-container">
+        <div id="reader"></div>
+    </div>
+
+    <div class="tip">
+      The system will automatically detect the <b>Blockchain Hash</b> and redirect you to the secure verification portal.
+    </div>
+  </div>
+
+<script>
+  const qr = new Html5Qrcode("reader");
+  const config = { fps: 15, qrbox: { width: 250, height: 250 } };
+
+  function go(decodedText){
+    decodedText = (decodedText || "").trim();
+    if (!decodedText) return;
+
+    // Logic: if QR contains full url
+    if (decodedText.startsWith("http://") || decodedText.startsWith("https://")) {
+      window.location.href = decodedText;
+      return;
+    }
+
+    // Logic: else assume it is a hash
+    window.location.href = "/verify/" + encodeURIComponent(decodedText);
+  }
+
+  Html5Qrcode.getCameras().then(devices => {
+    const camId = devices?.[0]?.id;
+    if(!camId){ 
+        alert("No camera found. Please ensure camera permissions are granted."); 
+        return; 
+    }
+    qr.start(camId, config, go);
+  }).catch(err => {
+      console.error(err);
+      alert("Camera access denied.");
+  });
+</script>
+
+</body>
+</html>

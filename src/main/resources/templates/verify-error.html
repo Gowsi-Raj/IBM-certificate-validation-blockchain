@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Verification Failed | Certificate System</title>
+    <style>
+        :root {
+            --bg: #05080d;
+            --card-bg: rgba(17, 26, 46, 0.8);
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(239, 68, 68, 0.2);
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: var(--bg); 
+            /* Red glow to indicate error state */
+            background-image: radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.08) 0%, transparent 50%);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            width: 420px;
+            max-width: 90vw;
+            padding: 48px 32px;
+            border-radius: 28px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border);
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Subtle shake animation for error */
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            font-size: 40px;
+            color: var(--danger);
+        }
+
+        h2 { 
+            color: var(--danger); 
+            margin: 0 0 12px 0;
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        p { 
+            color: var(--text-dim); 
+            line-height: 1.6;
+            margin-bottom: 32px;
+            font-size: 15px;
+        }
+
+        .btn-retry {
+            display: inline-block;
+            background: var(--text-main);
+            color: #000;
+            padding: 12px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-retry:hover {
+            transform: translateY(-2px);
+            background: #fff;
+            box-shadow: 0 8px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .footer-link {
+            display: block;
+            margin-top: 24px;
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="icon-circle">✕</div>
+    
+    <h2>Invalid Certificate</h2>
+
+    <p th:text="${resp.message}">The certificate hash provided does not match our secure blockchain records or has been tampered with.</p>
+
+    <a href="/verify" class="btn-retry">Try Again</a>
+    
+    <a href="/" class="footer-link">Back to Home</a>
+</div>
+
+</body>
+</html>

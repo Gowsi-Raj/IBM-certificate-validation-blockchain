@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Admin Login | Certificate System</title>
+  <style>
+    :root {
+      --bg: #05080d;
+      --card-bg: rgba(17, 26, 46, 0.7);
+      --accent: #38bdf8;
+      --text-main: #ffffff;
+      --text-dim: #94a3b8;
+      --error-bg: rgba(239, 68, 68, 0.1);
+      --error-text: #f87171;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      /* Matching background glow from frontpage */
+      background-image: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.1) 0%, transparent 40%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    .card {
+      width: 380px;
+      max-width: 90vw;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 40px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.6s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.5px;
+    }
+
+    p.subtitle {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 30px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.6);
+      color: #fff;
+      font-size: 15px;
+      box-sizing: border-box;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 0;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #002e44;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px rgba(56, 189, 248, 0.4);
+    }
+
+    button:active { transform: translateY(0); }
+
+    .err {
+      background: var(--error-bg);
+      color: var(--error-text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-top: 20px;
+      text-align: center;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .back-link {
+      margin-top: 25px;
+      text-align: center;
+      display: block;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.3s;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Admin Portal</h2>
+  <p class="subtitle">Secure access for certificate management</p>
+  
+  <form method="post" action="/admin/login">
+    <div class="form-group">
+      <input name="username" placeholder="Username" required autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <input name="password" type="password" placeholder="Password" required/>
+    </div>
+    <button type="submit">Sign In</button>
+  </form>
+
+  <!-- Thymeleaf Error Message -->
+  <div class="err" th:if="${error}" th:text="${error}">
+    Invalid credentials, please try again.
+  </div>
+
+  <a href="/" class="back-link">← Return to Home</a>
+</div>
+
+</body>
+</html>

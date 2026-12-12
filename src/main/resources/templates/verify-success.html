@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Certificate Verification Result</title>
+    <style>
+        :root {
+            --bg: #05080d;
+            --cert-bg: #ffffff;
+            --text-main: #111827;
+            --text-dim: #4b5563;
+            --success: #15803d;
+            --danger: #b91c1c;
+            --gold: #b45309;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', Times, serif;
+            background: var(--bg);
+            background-image: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 70%);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: var(--cert-bg);
+            width: 700px;
+            max-width: 92vw;
+            padding: 50px;
+            border-radius: 4px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        h2 {
+            margin: 10px 0 30px 0;
+            font-size: 26px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 15px;
+        }
+
+        .ok-text { color: var(--success); }
+        .bad-text { color: var(--danger); }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 16px;
+            border-bottom: 1px dotted #e5e7eb;
+            padding-bottom: 5px;
+        }
+
+        .label { color: var(--text-dim); font-style: italic; }
+        .value { color: var(--text-main); font-weight: bold; text-align: right; font-family: Arial, sans-serif; }
+
+        hr { border: 0; border-top: 2px double #e5e7eb; margin: 30px 0; }
+
+        .hash-box {
+            background: #f9fafb;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .hash-box b {
+            font-size: 11px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 5px;
+            font-family: sans-serif;
+        }
+
+        small { font-family: 'Courier New', Courier, monospace; word-break: break-all; color: #374151; font-size: 13px; }
+
+        .status-container {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+        }
+
+        .status-item { text-align: center; }
+        .status-label {
+            display: block;
+            font-size: 11px;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-family: sans-serif;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            font-family: sans-serif;
+            text-transform: uppercase;
+        }
+
+        .status-pill.ok { background: #dcfce7; border: 1px solid #bbf7d0; color: var(--success); }
+        .status-pill.bad { background: #fee2e2; border: 1px solid #fecaca; color: var(--danger); }
+
+        .timestamp {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-dim);
+            font-family: sans-serif;
+        }
+
+        .back-btn {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-family: sans-serif;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+
+    <h2 th:text="${resp.message}"
+        th:classappend="${resp.valid ? ' ok-text' : ' bad-text'}">
+        Verification Result
+    </h2>
+
+    <div class="info-row">
+        <span class="label">Candidate Name</span>
+        <span class="value" th:text="${cert.studentName}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Field of Study</span>
+        <span class="value" th:text="${cert.courseName}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Issuing Authority</span>
+        <span class="value" th:text="${cert.institutionName}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">CGPA</span>
+        <span class="value" th:text="${cert.cgpa != null && !cert.cgpa.isBlank() ? cert.cgpa : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Date of Issue</span>
+        <span class="value" th:text="${cert.issueDate}"></span>
+    </div>
+
+    <hr>
+
+    <div class="status-container">
+        <div class="status-item">
+            <span class="status-label">Blockchain Audit</span>
+            <span th:text="${resp.onChain ? 'Confirmed' : 'Not Found'}"
+                  class="status-pill"
+                  th:classappend="${resp.onChain ? ' ok' : ' bad'}"></span>
+        </div>
+
+        <div class="status-item">
+            <span class="status-label">Integrity Check</span>
+            <span th:text="${resp.tampered ? 'TAMPERED' : 'Verified Intact'}"
+                  class="status-pill"
+                  th:classappend="${resp.tampered ? ' bad' : ' ok'}"></span>
+        </div>
+    </div>
+
+    <div class="hash-box">
+        <b>Certificate Hash</b>
+        <small th:text="${cert.certificateHash}"></small>
+    </div>
+
+    <div class="hash-box">
+        <b>Mined Hash (Proof-of-Work)</b>
+        <small th:text="${cert.minedHash != null ? cert.minedHash : 'N/A'}"></small>
+    </div>
+
+    <div class="info-row">
+        <span class="label">Miner ID</span>
+        <span class="value" th:text="${cert.minerId != null && !cert.minerId.isBlank() ? cert.minerId : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Mining Difficulty</span>
+        <span class="value" th:text="${cert.miningDifficulty != null ? cert.miningDifficulty : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Mining Reward</span>
+        <span class="value" th:text="${cert.minerReward != null && !cert.minerReward.isBlank() ? cert.minerReward : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Nonce</span>
+        <span class="value" th:text="${cert.miningNonce != null ? cert.miningNonce : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Block Number</span>
+        <span class="value" th:text="${cert.blockNumber != null ? cert.blockNumber : '—'}"></span>
+    </div>
+    <div class="info-row">
+        <span class="label">Block Hash</span>
+        <span class="value" th:text="${cert.blockHash != null ? cert.blockHash : '—'}"></span>
+    </div>
+
+    <div class="timestamp" th:if="${cert.miningTimestampIso != null && !cert.miningTimestampIso.isBlank()}">
+        <b>Mined at:</b>
+        <span th:text="${cert.miningTimestampIso}"></span>
+    </div>
+
+    <div class="timestamp" th:if="${resp.timestamp > 0}">
+        <b>Blockchain Timestamp (ms):</b>
+        <span th:text="${resp.timestamp}"></span>
+    </div>
+
+    <a href="/verify" class="back-btn">← Back to Verification Portal</a>
+</div>
+
+</body>
+</html>

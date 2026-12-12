@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Super Admin Login</title>
+  <style>
+    body{margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#05080d;color:#fff;font-family:Segoe UI,Roboto,Arial;}
+    .card{width:380px;max-width:92vw;background:rgba(17,26,46,.75);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:36px;backdrop-filter:blur(12px);}
+    h2{margin:0 0 8px 0;text-align:center}
+    p{margin:0 0 22px 0;text-align:center;color:#94a3b8;font-size:14px}
+    input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(15,23,42,.7);color:#fff;margin:8px 0;box-sizing:border-box}
+    button{width:100%;padding:14px;border:0;border-radius:12px;background:#34d399;color:#052e1b;font-weight:800;margin-top:10px;cursor:pointer}
+    .err{margin-top:14px;padding:10px;border-radius:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);color:#f87171;text-align:center;font-size:13px}
+    a{display:block;margin-top:16px;text-align:center;color:#94a3b8;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>Super Admin</h2>
+  <p>Approve sensitive actions like certificate deletions</p>
+
+  <form method="post" action="/super-admin/login">
+    <input name="username" placeholder="Username" required/>
+    <input name="password" type="password" placeholder="Password" required/>
+    <button type="submit">Sign In</button>
+  </form>
+
+  <div class="err" th:if="${error}" th:text="${error}">Invalid</div>
+  <a href="/">← Back</a>
+</div>
+</body>
+</html>

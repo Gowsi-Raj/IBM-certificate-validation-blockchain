@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Student Dashboard | Certificate System</title>
+  <style>
+    :root {
+      --bg: #05080d;
+      --card-bg: rgba(22, 17, 46, 0.7);
+      --accent: #a78bfa;
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 100% 100%, rgba(167, 139, 250, 0.05) 0%, transparent 40%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Professional Top Nav */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 16, 32, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top b { 
+      font-size: 18px; 
+      letter-spacing: -0.5px; 
+      color: var(--accent); 
+    }
+    
+    .student-name {
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-left: 8px;
+    }
+
+    .top a { 
+      color: var(--text-dim); 
+      text-decoration: none; 
+      font-size: 14px; 
+      font-weight: 600;
+      transition: color 0.3s;
+      padding: 8px 16px;
+      border-radius: 8px;
+    }
+    
+    .top a:hover { 
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05); 
+    }
+
+    .box { padding: 40px; max-width: 1200px; margin: 0 auto; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    h3 { 
+      margin-top: 0; 
+      font-size: 22px; 
+      margin-bottom: 24px; 
+      letter-spacing: -0.5px;
+    }
+
+    /* Modern Table Design */
+    table { width: 100%; border-collapse: collapse; }
+    
+    th { 
+      text-align: left; 
+      color: var(--text-dim); 
+      font-size: 12px; 
+      text-transform: uppercase; 
+      letter-spacing: 1px; 
+      padding: 16px; 
+      border-bottom: 1px solid var(--border); 
+    }
+
+    td { 
+      padding: 20px 16px; 
+      font-size: 15px; 
+      border-bottom: 1px solid var(--border); 
+      vertical-align: middle; 
+    }
+
+    tr:last-child td { border-bottom: none; }
+    
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .hash-cell { 
+      font-family: 'Consolas', monospace; 
+      font-size: 12px; 
+      color: var(--text-dim); 
+      max-width: 200px; 
+      word-break: break-all;
+      opacity: 0.8;
+    }
+
+    /* QR Code Styling */
+    img { 
+      width: 90px; 
+      height: 90px; 
+      border-radius: 12px; 
+      background: #fff; 
+      padding: 6px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    img:hover { 
+      transform: scale(1.6); 
+      z-index: 10;
+      position: relative;
+    }
+
+    /* Verification Button Link */
+    .btn-verify {
+      display: inline-block;
+      background: rgba(167, 139, 250, 0.1);
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      transition: all 0.3s;
+    }
+
+    .btn-verify:hover {
+      background: var(--accent);
+      color: #1e1b4b;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(167, 139, 250, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .box { padding: 15px; }
+      .card { padding: 20px; border-radius: 16px; }
+      th:nth-child(3), td:nth-child(3) { display: none; } /* Hide hash on mobile */
+    }
+  </style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <b>Student Dashboard</b> 
+    <span class="student-name">| <span th:text="${studentUser}">Student Name</span></span>
+  </div>
+  <div><a href="/student/logout">Sign Out</a></div>
+</div>
+
+<div class="box">
+  <div class="card">
+    <h3>Your Academic Certificates</h3>
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Course Name</th>
+            <th>Institution</th>
+            <th>Certificate Hash</th>
+            <th>QR Code</th>
+            <th>Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${certs}">
+            <td><strong th:text="${c.courseName}">Course</strong></td>
+            <td th:text="${c.institutionName}">Institution</td>
+            <td class="hash-cell" th:text="${c.certificateHash}">hash_string</td>
+            <td>
+              <img th:if="${c.qrFilename}" th:src="@{'/qrcodes/' + ${c.qrFilename}}" alt="qr"/>
+              <span th:if="!${c.qrFilename}" style="color: var(--text-dim); font-size: 12px;">No QR</span>
+            </td>
+            <td>
+              <a class="btn-verify" th:href="@{'/verify/' + ${c.certificateHash}}" target="_blank">
+                Verify Online ↗
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

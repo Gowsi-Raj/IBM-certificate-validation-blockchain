@@ -1,0 +1,47 @@
+{"properties": [
+  {
+    "name": "blockchain.private-key",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.private-key'"
+  },
+  {
+    "name": "blockchain.contract-address",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.contract-address'"
+  },
+  {
+    "name": "blockchain.chain-id",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.chain-id'"
+  },
+  {
+    "name": "blockchain.rpc-url",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.rpc-url'"
+  },
+  {
+    "name": "blockchain.gas-price",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.gas-price'"
+  },
+  {
+    "name": "blockchain.gas-limit",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.gas-limit'"
+  },
+  {
+    "name": "blockchain.mode",
+    "type": "java.lang.String",
+    "description": "A description for 'blockchain.mode'"
+  },
+  {
+    "name": "app.public-base-url",
+    "type": "java.lang.String",
+    "description": "A description for 'app.public-base-url'"
+  },
+  {
+    "name": "qr.storage-path",
+    "type": "java.lang.String",
+    "description": "A description for 'qr.storage-path'"
+  }
+]}

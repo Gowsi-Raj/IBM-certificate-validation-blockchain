@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Admin Dashboard | Certificate System</title>
+  <style>
+    :root {
+      --bg: #05080d;
+      --card-bg: rgba(17, 26, 46, 0.8);
+      --accent: #38bdf8;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;+
+      --success: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --ok: #34d399;
+      --bad: #f87171;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      background-image: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.05) 0%, transparent 40%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 16, 32, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 16px 40px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top b { font-size: 18px; letter-spacing: -0.5px; color: var(--accent); }
+    .top a {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    .top a:hover { color: var(--danger); }
+
+    .box { padding: 30px 40px; }
+
+    .msg, .err {
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      animation: slideDown 0.4s ease-out;
+    }
+    .msg { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #34d399; }
+    .err { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: #f87171; }
+
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      margin-bottom: 24px;
+    }
+
+    h3 { margin-top: 0; font-size: 18px; margin-bottom: 20px; color: var(--text-main); }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.5);
+      color: #fff;
+      margin-bottom: 12px;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus { border-color: var(--accent); }
+    input[type="date"] { color-scheme: dark; }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+    }
+    button[type="submit"] { background: var(--accent); color: #002e44; }
+    button[type="submit"]:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(56, 189, 248, 0.3); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { text-align: left; color: var(--text-dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; padding: 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 16px 12px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+
+    .hash-text {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      max-width: 180px;
+      word-break: break-all;
+      line-height: 1.4;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .verify-link { color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 600; }
+    .verify-link:hover { text-decoration: underline; }
+
+    img {
+      width: 80px;
+      height: 80px;
+      border-radius: 8px;
+      background: #fff;
+      padding: 4px;
+      display: block;
+      transition: transform 0.3s;
+    }
+    img:hover { transform: scale(1.5); }
+
+    .btn-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-small { padding: 6px 12px; width: auto; font-size: 12px; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+    .pill-ok { background: rgba(16,185,129,.12); color: #34d399; border: 1px solid rgba(16,185,129,.2); }
+    .pill-warn { background: rgba(245,158,11,.12); color: #fbbf24; border: 1px solid rgba(245,158,11,.2); }
+
+    .state {
+      font-weight: 800;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .state-pending { color: var(--warn); }
+    .state-approved { color: var(--ok); }
+    .state-rejected { color: var(--bad); }
+    .note {
+      color: var(--text-dim);
+      font-size: 12px;
+      margin: 6px 0 10px 0;
+      line-height: 1.3;
+      max-width: 240px;
+      word-break: break-word;
+    }
+
+    .mini {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="top">
+  <div><b>Admin Dashboard</b></div>
+
+  <div style="display:flex; gap:12px; align-items:center;">
+    <a href="/admin/logs.pdf"
+       style="padding:10px 14px; border:1px solid rgba(255,255,255,0.12); border-radius:12px; text-decoration:none; color:#e2e8f0; font-weight:700; font-size:13px;">
+      Download Audit Logs (PDF)
+    </a>
+    <a href="/admin/mining-logs.pdf"
+       style="padding:10px 14px; border:1px solid rgba(255,255,255,0.12); border-radius:12px; text-decoration:none; color:#e2e8f0; font-weight:700; font-size:13px;">
+      Download Mining Logs (PDF)
+    </a>
+    <a href="/admin/logout">Sign Out</a>
+  </div>
+</div>
+
+<div class="box">
+
+  <div th:if="${msg}" class="msg" th:text="${msg}"></div>
+  <div th:if="${err}" class="err" th:text="${err}"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Queue Certificate For Mining</h3>
+
+      <form method="post" action="/admin/certificates/create">
+        <input name="studentId" placeholder="Student ID (optional for now)" />
+        <input name="courseId" placeholder="Course ID (optional for now)" />
+
+        <input name="studentName" placeholder="Full Name" required />
+        <input name="courseName" placeholder="Course Title" required />
+        <input name="institutionName" placeholder="Institution Name" required />
+
+        <input name="cgpa" placeholder="CGPA (optional)" />
+        <input name="miningDifficulty" type="number" min="1" max="5" placeholder="Mining Difficulty (1 to 5, default 4)" />
+        <input name="minerReward" placeholder="Miner Reward (optional, example: 0.01 ETH)" />
+
+        <input name="issueDate" type="date" required />
+        <button type="submit">Queue Certificate</button>
+      </form>
+    </div>
+
+    <div>
+      <div class="card" style="overflow-x: auto;">
+        <h3>Records Management</h3>
+        <table>
+          <thead>
+          <tr>
+            <th>Student</th>
+            <th>Course / Institution</th>
+            <th>CGPA</th>
+            <th>Issue Date</th>
+            <th>Status</th>
+            <th>Hash & Link</th>
+            <th>Mining Proof</th>
+            <th>QR Code</th>
+            <th>Action</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="c : ${certificates}">
+            <td>
+              <b th:text="${c.studentName}"></b>
+              <div class="mini" th:text="${c.studentId}"></div>
+            </td>
+
+            <td>
+              <div th:text="${c.courseName}"></div>
+              <div class="mini" th:text="${c.courseId}"></div>
+              <div class="mini" th:text="${c.institutionName}"></div>
+            </td>
+
+            <td th:text="${c.cgpa != null && !c.cgpa.isBlank() ? c.cgpa : '—'}"></td>
+
+            <td th:text="${c.issueDate}"></td>
+
+            <td>
+              <span class="pill"
+                    th:text="${c.status != null ? c.status : 'ACTIVE'}"
+                    th:classappend="${(c.active == null || c.active) ? ' pill-ok' : ' pill-warn'}"></span>
+            </td>
+
+            <td>
+              <span class="hash-text" th:text="${c.certificateHash}"></span>
+              <a th:if="${c.status != null and c.status.equalsIgnoreCase('ACTIVE')}"
+                 class="verify-link" th:href="@{'/verify/' + ${c.certificateHash}}" target="_blank">Verify Portal ↗</a>
+            </td>
+
+            <td>
+              <div class="mini"><b>Miner:</b> <span th:text="${c.minerId != null && !c.minerId.isBlank() ? c.minerId : '—'}"></span></div>
+              <div class="mini"><b>Diff:</b> <span th:text="${c.miningDifficulty != null ? c.miningDifficulty : '—'}"></span></div>
+              <div class="mini"><b>Reward:</b> <span th:text="${c.minerReward != null && !c.minerReward.isBlank() ? c.minerReward : '—'}"></span></div>
+              <div class="mini"><b>Nonce:</b> <span th:text="${c.miningNonce != null ? c.miningNonce : '—'}"></span></div>
+              <div class="mini"><b>Block#:</b> <span th:text="${c.blockNumber != null ? c.blockNumber : '—'}"></span></div>
+            </td>
+
+            <td>
+              <img th:if="${c.qrFilename != null}"
+                   th:src="@{'/qrcodes/' + ${c.qrFilename}}"
+                   alt="QR"/>
+              <span th:if="${c.qrFilename == null}" style="color:var(--text-dim)">Pending Mining</span>
+            </td>
+
+            <td>
+              <div th:with="
+                st=${latestReqStatusByCertId[c.id]},
+                note=${latestReqDecisionNoteByCertId[c.id]},
+                cons=${latestReqConsumedByCertId[c.id]}
+              ">
+                <div th:if="${st != null and st.equalsIgnoreCase('PENDING')}">
+                  <div class="state state-pending">Delete Request: PENDING</div>
+                  <button class="btn-danger btn-small" type="button" disabled style="opacity:0.5; cursor:not-allowed;">
+                    Waiting Approval
+                  </button>
+                </div>
+
+                <div th:if="${st != null and st.equalsIgnoreCase('APPROVED') and (cons == null or cons == false)}">
+                  <div class="state state-approved">Approved ✅</div>
+                  <div class="note" th:if="${note != null and !note.isBlank()}" th:text="'Note: ' + ${note}"></div>
+
+                  <form th:action="@{'/admin/certificates/' + ${c.id} + '/delete'}"
+                        method="post"
+                        onsubmit="return confirm('Approved by Super Admin. Delete now?');">
+                    <button type="submit" class="btn-danger btn-small">Delete Now</button>
+                  </form>
+                </div>
+
+                <div th:if="${st != null and st.equalsIgnoreCase('APPROVED') and cons == true}">
+                  <div class="state state-rejected">Approval Used ✅ (Consumed)</div>
+                  <div class="note">Send a new delete request to delete again.</div>
+
+                  <form th:action="@{'/admin/certificates/' + ${c.id} + '/delete-request'}"
+                        method="post"
+                        onsubmit="return confirm('Send NEW delete request to Super Admin?');">
+                    <input name="reason" placeholder="Reason for delete (required)" required
+                           style="margin-bottom:8px; padding:10px; font-size:12px;"/>
+                    <button type="submit" class="btn-danger btn-small">Request Again</button>
+                  </form>
+                </div>
+
+                <div th:if="${st != null and st.equalsIgnoreCase('REJECTED')}">
+                  <div class="state state-rejected">Rejected ❌</div>
+                  <div class="note" th:if="${note != null and !note.isBlank()}" th:text="'Reason: ' + ${note}"></div>
+
+                  <form th:action="@{'/admin/certificates/' + ${c.id} + '/delete-request'}"
+                        method="post"
+                        onsubmit="return confirm('Request again to Super Admin?');">
+                    <input name="reason" placeholder="New reason (required)" required
+                           style="margin-bottom:8px; padding:10px; font-size:12px;"/>
+                    <button type="submit" class="btn-danger btn-small">Request Again</button>
+                  </form>
+                </div>
+
+                <div th:if="${st == null}">
+                  <form th:action="@{'/admin/certificates/' + ${c.id} + '/delete-request'}"
+                        method="post"
+                        onsubmit="return confirm('Send delete request to Super Admin?');">
+                    <input name="reason" placeholder="Reason for delete (required)" required
+                           style="margin-bottom:8px; padding:10px; font-size:12px;"/>
+                    <button type="submit" class="btn-danger btn-small">Request Delete</button>
+                  </form>
+
+                  <div class="note" style="margin-top:8px;">
+                    Delete is blocked until Super Admin approves.
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
